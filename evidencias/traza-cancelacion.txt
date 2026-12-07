@@ -1,0 +1,13 @@
+escenario=CANCELACION | evento=SUSCRIPCION         | id=-       | t= 136 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=CANCELACION | evento=INICIO_CONSULTA     | id=INC-001 | t= 151 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=CANCELACION | evento=MAIN_LIBRE          | id=-       | t= 151 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=CANCELACION | evento=DATO_EMITIDO        | id=INC-001 | t= 379 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=CANCELACION | evento=CONSUMIDOR_RECIBE   | id=INC-001 | t= 381 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=CANCELACION | evento=CANCELACION         | id=-       | t= 381 ms | hilo=parallel-1
+escenario=CANCELACION | evento=CONSUMIDOR_CANCELA  | id=-       | t= 382 ms | hilo=parallel-1
+escenario=CANCELACION | evento=FIN_OBSERVACION     | id=-       | t= 997 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+
+# Líneas clave:
+# - CANCELACION (t=381 ms) antes de CONSUMIDOR_CANCELA (t=382 ms): cancel() sube primero hasta doOnCancel (aguas arriba) y luego se ejecuta hookOnCancel del consumidor.
+# - No hay INICIO_CONSULTA de INC-002 ni FINALIZACION: concatMap no pidió el siguiente id y cancelar no es completar.
+# - FIN_OBSERVACION (t=997 ms) ~600 ms después sin otras líneas: tras cancelar no llegan más datos.

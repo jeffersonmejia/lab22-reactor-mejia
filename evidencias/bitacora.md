@@ -123,3 +123,18 @@ onComplete
   ```
   Las tres consultas inician a la vez y terminan juntas en ~230 ms. Aquí salieron en orden por casualidad (todas tienen la misma demora); flatMap no lo garantiza.
 - **Incidente:** al restaurar con `git checkout` falló porque `FlujoResumenes.java` aún no estaba versionado; se restauró `concatMap` a mano y se verificó con `Select-String`. Lección: hacer commit antes de mutar.
+
+## Fase 6. Ejecución de los tres escenarios con trazas
+
+- **17:50** | `App`: casos ERROR (FALLO_INC_002) y CANCELACION (NORMAL, `cancel()` en `hookOnNext`); `hookOnComplete`→CONSUMIDOR_COMPLETA, `hookOnError`→CONSUMIDOR_ERROR con el mensaje, `hookOnCancel`→CONSUMIDOR_CANCELA.
+- **Esperado — ERROR:** INC-001 recibida; ERROR con "Consulta fallida: INC-002"; CONSUMIDOR_ERROR; **no deben aparecer** INC-003 ni FINALIZACION.
+- **Esperado — CANCELACION:** solo INC-001; CANCELACION y CONSUMIDOR_CANCELA; **no deben aparecer** INICIO_CONSULTA de INC-002 ni FINALIZACION; nada durante los 600 ms de observación.
+- **Mi predicción:** _(completar antes de comparar)_
+- **Ocurrido:** las tres trazas en `evidencias/traza-*.txt` coinciden con lo esperado (las líneas clave están marcadas al final de cada archivo).
+  - EXITO: datos a 359 / 574 / 778 ms en parallel-1/2/3; FINALIZACION y CONSUMIDOR_COMPLETA a 778 ms.
+  - ERROR: ERROR a 581 ms en parallel-2; sin INC-003.
+  - CANCELACION: CANCELACION a 381 ms, CONSUMIDOR_CANCELA a 382 ms; FIN_OBSERVACION a 997 ms sin nada en medio.
+- **¿Por qué en la cancelación no aparecen INICIO_CONSULTA de INC-002 ni FINALIZACION?** `cancel()` se llama al recibir INC-001, antes de que concatMap pida el siguiente id; la cancelación sube hasta `Flux.fromIterable`, que ya no entrega INC-002. Cancelar no es finalizar: no se emite onComplete.
+- **¿Por qué CANCELACION antes que CONSUMIDOR_CANCELA?** En `BaseSubscriber.cancel()` primero se cancela la suscripción aguas arriba (ahí se ejecuta `doOnCancel`) y después se invoca `hookOnCancel`.
+- **Diferencia con la referencia:** la guía muestra `hilo=main`; aquí aparece `hilo=ec.edu.espe.pa.reactivo.App.main()` porque `exec:java` ejecuta App en un hilo de la JVM de Maven con ese nombre. Los primeros eventos empiezan en t≈130 ms por la carga de clases de Reactor tras crear la Traza.
+- **Corrección:** ninguna.

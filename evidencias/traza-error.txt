@@ -1,0 +1,13 @@
+escenario=ERROR | evento=SUSCRIPCION         | id=-       | t= 138 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=ERROR | evento=INICIO_CONSULTA     | id=INC-001 | t= 147 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=ERROR | evento=MAIN_LIBRE          | id=-       | t= 147 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=ERROR | evento=DATO_EMITIDO        | id=INC-001 | t= 368 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=ERROR | evento=CONSUMIDOR_RECIBE   | id=INC-001 | t= 368 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=ERROR | evento=INICIO_CONSULTA     | id=INC-002 | t= 371 ms | hilo=parallel-1
+escenario=ERROR | evento=ERROR               | id=-       | t= 581 ms | hilo=parallel-2 | detalle=IllegalStateException: Consulta fallida: INC-002
+escenario=ERROR | evento=CONSUMIDOR_ERROR    | id=-       | t= 581 ms | hilo=parallel-2 | detalle=Consulta fallida: INC-002
+
+# Líneas clave:
+# - DATO_EMITIDO / CONSUMIDOR_RECIBE INC-001: lo emitido antes del error sí llega al consumidor.
+# - ERROR IllegalStateException: Consulta fallida: INC-002 (t=581 ms, ~200 ms después de INICIO_CONSULTA INC-002): el error viaja como señal tras la demora.
+# - No hay ninguna línea de INC-003 ni FINALIZACION: onError es terminal y excluyente con onComplete.

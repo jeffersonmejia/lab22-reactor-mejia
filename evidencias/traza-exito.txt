@@ -1,0 +1,18 @@
+escenario=EXITO | evento=SUSCRIPCION         | id=-       | t= 126 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=EXITO | evento=INICIO_CONSULTA     | id=INC-001 | t= 134 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=EXITO | evento=MAIN_LIBRE          | id=-       | t= 140 ms | hilo=ec.edu.espe.pa.reactivo.App.main()
+escenario=EXITO | evento=DATO_EMITIDO        | id=INC-001 | t= 359 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=EXITO | evento=CONSUMIDOR_RECIBE   | id=INC-001 | t= 359 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=EXITO | evento=INICIO_CONSULTA     | id=INC-002 | t= 360 ms | hilo=parallel-1
+escenario=EXITO | evento=DATO_EMITIDO        | id=INC-002 | t= 574 ms | hilo=parallel-2 | detalle=INC-002 - EN_PROCESO
+escenario=EXITO | evento=CONSUMIDOR_RECIBE   | id=INC-002 | t= 574 ms | hilo=parallel-2 | detalle=INC-002 - EN_PROCESO
+escenario=EXITO | evento=INICIO_CONSULTA     | id=INC-003 | t= 574 ms | hilo=parallel-2
+escenario=EXITO | evento=DATO_EMITIDO        | id=INC-003 | t= 778 ms | hilo=parallel-3 | detalle=INC-003 - CERRADA
+escenario=EXITO | evento=CONSUMIDOR_RECIBE   | id=INC-003 | t= 778 ms | hilo=parallel-3 | detalle=INC-003 - CERRADA
+escenario=EXITO | evento=FINALIZACION        | id=-       | t= 778 ms | hilo=parallel-3
+escenario=EXITO | evento=CONSUMIDOR_COMPLETA | id=-       | t= 778 ms | hilo=parallel-3
+
+# Líneas clave:
+# - INICIO_CONSULTA INC-002 (t=360 ms) ocurre DESPUÉS de DATO_EMITIDO INC-001 (t=359 ms): concatMap espera a que termine la consulta anterior.
+# - DATO_EMITIDO a 359 / 574 / 778 ms: una consulta cada ~200 ms, en orden INC-001, INC-002, INC-003.
+# - MAIN_LIBRE (t=140 ms) antes del primer dato y FINALIZACION + CONSUMIDOR_COMPLETA: subscribe no bloqueó y el flujo terminó normalmente.
