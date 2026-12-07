@@ -14,3 +14,48 @@
 - **Esperado:** Java 21 en `mvn -v`; reactor-core y reactor-test en el árbol; 1 prueba aprobada.
 - **Ocurrido:** Apache Maven 3.9.16, Java 21.0.11 (Oracle); `reactor-core:jar:3.8.9:compile`, `reactor-test:jar:3.8.9:test`; `Tests run: 1, Failures: 0, Errors: 0`, BUILD SUCCESS. Primera ejecución 57 s (descarga de dependencias).
 - **Corrección:** ninguna.
+
+## Fase 2. Demostración: Mono, Flux, suscripción y señales
+
+- **17:43** | `Demostracion` creada tal como la entrega la guía.
+- **Esperado (según la guía):** "Mono definido" antes de "onSubscribe"; main libre; onNext 10 y 20; onError "falla en 3" sin onComplete; "Recibido" en un hilo parallel-N tras ~200 ms.
+- **Mi predicción:** _(completar: orden e hilo que esperaba)_
+- **Ocurrido 1:** `mvn -q compile exec:java -Dexec.mainClass=...Demostracion` ejecutó `App` y falló (`An exception occurred while executing the Java class. ec.edu.espe.pa.reactivo.App`).
+  - **Causa:** en el pom, `<configuration><mainClass>` del exec-maven-plugin tiene prioridad sobre la propiedad `-Dexec.mainClass`.
+  - **Corrección:** propiedad `<exec.mainClass>` con App por defecto y `<mainClass>${exec.mainClass}</mainClass>`; la línea de comandos ahora la sustituye.
+- **Ocurrido 2:** tildes corruptas en la consola (`todav�a`). **Corrección:** `.mvn/jvm.config` con `-Dstdout.encoding=UTF-8` y la consola de PowerShell en UTF-8 (`[Console]::OutputEncoding = [Text.Encoding]::UTF8`).
+- **Ocurrido 3 (salida final, en `evidencias/demostracion.txt`):**
+  ```
+  Mono definido; todavía no hay suscripción
+  onSubscribe en ec.edu.espe.pa.reactivo.Demostracion.main()
+  main sigue libre mientras corre la demora
+  onNext 10
+  onNext 20
+  onError falla en 3
+  Recibido: hola desde parallel-1
+  ```
+  - El hilo principal aparece como `ec.edu.espe.pa.reactivo.Demostracion.main()` y no como `main`: `exec:java` ejecuta la clase dentro de la JVM de Maven en un hilo con ese nombre. Sigue siendo el hilo que llama a `subscribe`.
+- **Por qué "Mono definido" aparece antes que onSubscribe:** definir el Mono solo arma la cadena; `doOnSubscribe` se ejecuta cuando alguien llama a `subscribe()`, y eso ocurre después del `println`. _(reescribir con mis palabras)_
+
+### Paso 2.2: experimento take (main temporal, ya eliminado)
+
+```
+--- a) doOnCancel ANTES de take(1)
+A
+cancelación observada
+--- b) doOnCancel DESPUÉS de take(1)
+A
+--- c) doOnCancel ANTES de take(3)
+A
+B
+C
+cancelación observada con take(3)
+--- d) doOnCancel ANTES de take(4)
+A
+B
+C
+onComplete
+```
+
+- a) sí observa la cancelación; b) no, porque aguas abajo de take(1) solo llega onComplete.
+- **Diferencia con la guía:** la guía espera que con take(3) no se cancele nada, pero con Reactor 3.8.9 **sí se cancela**: `take(n)` cancela la fuente en cuanto recibe el n-ésimo elemento, sin esperar a saber si la fuente iba a terminar (no sabe que `just` tiene exactamente 3). Con take(4) el límite no se alcanza: la fuente termina sola con onComplete y no hay cancelación.

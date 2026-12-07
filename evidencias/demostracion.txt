@@ -1,0 +1,7 @@
+Mono definido; todavía no hay suscripción
+onSubscribe en ec.edu.espe.pa.reactivo.Demostracion.main()
+main sigue libre mientras corre la demora
+onNext 10
+onNext 20
+onError falla en 3
+Recibido: hola desde parallel-1
