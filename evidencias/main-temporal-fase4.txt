@@ -1,0 +1,9 @@
+1) consultar("INC-001") sin suscribirse -> líneas de traza: 0
+2) NORMAL, INC-001 con suscripción:
+escenario=NORMAL | evento=INICIO_CONSULTA     | id=INC-001 | t= 110 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=NORMAL | evento=MAIN_LIBRE          | id=-       | t= 115 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=NORMAL | evento=DATO_EMITIDO        | id=INC-001 | t= 328 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+3) FALLO_INC_002, INC-002 con suscripción:
+escenario=FALLO_INC_002 | evento=INICIO_CONSULTA     | id=INC-002 | t=   0 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FALLO_INC_002 | evento=MAIN_LIBRE          | id=-       | t=   0 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FALLO_INC_002 | evento=ERROR               | id=INC-002 | t= 221 ms | hilo=parallel-2 | detalle=IllegalStateException: Consulta fallida: INC-002
