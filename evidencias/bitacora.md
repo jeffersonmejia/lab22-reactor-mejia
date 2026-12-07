@@ -59,3 +59,19 @@ onComplete
 
 - a) sí observa la cancelación; b) no, porque aguas abajo de take(1) solo llega onComplete.
 - **Diferencia con la guía:** la guía espera que con take(3) no se cancele nada, pero con Reactor 3.8.9 **sí se cancela**: `take(n)` cancela la fuente en cuanto recibe el n-ésimo elemento, sin esperar a saber si la fuente iba a terminar (no sabe que `just` tiene exactamente 3). Con take(4) el límite no se alcanza: la fuente termina sola con onComplete y no hay cancelación.
+
+## Fase 3. Modelo de dominio y registro de trazas
+
+- **17:47** | `EstadoIncidencia`, `Incidencia` (validación de estado con `Objects.requireNonNull`, `resumen()` = `id + " - " + estado`) y `Traza.registrar` (tiempo con `reloj.now`, hilo actual, `String.formatted` con columnas de ancho fijo, `CopyOnWriteArrayList`).
+- **Esperado:** `INC-002 - EN_PROCESO`; id o estado nulo no se construye; dos líneas de traza con las mismas columnas y `t` no decreciente.
+- **Mi predicción:** _(completar)_
+- **Ocurrido (main temporal del Paso 3.3, ya eliminado):**
+  ```
+  INC-002 - EN_PROCESO
+  estado nulo rechazado: El estado es obligatorio
+  id nulo rechazado: El id es obligatorio
+  escenario=PRUEBA | evento=SUSCRIPCION         | id=-       | t=   0 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+  escenario=PRUEBA | evento=DATO_EMITIDO        | id=INC-001 | t=   1 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main() | detalle=INC-001 - ABIERTA
+  ```
+- **Decisión:** el reloj es el `Scheduler` y no `System.currentTimeMillis()`, para que en las pruebas con tiempo virtual `t` avance con `thenAwait`.
+- **Corrección:** ninguna.
