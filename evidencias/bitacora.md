@@ -138,3 +138,22 @@ onComplete
 - **¿Por qué CANCELACION antes que CONSUMIDOR_CANCELA?** En `BaseSubscriber.cancel()` primero se cancela la suscripción aguas arriba (ahí se ejecuta `doOnCancel`) y después se invoca `hookOnCancel`.
 - **Diferencia con la referencia:** la guía muestra `hilo=main`; aquí aparece `hilo=ec.edu.espe.pa.reactivo.App.main()` porque `exec:java` ejecuta App en un hilo de la JVM de Maven con ese nombre. Los primeros eventos empiezan en t≈130 ms por la carga de clases de Reactor tras crear la Traza.
 - **Corrección:** ninguna.
+
+## Fase 7. Pruebas automatizadas con StepVerifier y tiempo virtual
+
+- **17:51** | `FlujoResumenesTest` (error y cancelación completados) y `ServicioIncidenciasTest` (fallo de INC-002 y perezosidad). Todas con `withVirtualTime`, flujo construido dentro del proveedor y `verify(TIEMPO_MAXIMO)`.
+- **Paso 7.1 — qué comprueba cada `expectNoEvent(199 ms)` de la prueba de éxito:** que en los 199 ms posteriores a la suscripción (o al dato anterior) no llega nada; así se demuestra que cada consulta dura 200 ms y que la siguiente empieza recién al terminar la anterior. Si INC-002 empezara antes de tiempo, su dato llegaría durante ese intervalo y la prueba fallaría con "expected no event". _(reescribir con mis palabras)_
+- **Mi predicción:** _(completar)_
+- **Ocurrido:** `Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS (`evidencias/mvn-test.txt`). En las pruebas la traza muestra t=0/200/400 ms exactos y `hilo=main`: el reloj virtual ejecuta las tareas en el hilo de la prueba.
+
+### Pasos 7.5 y 7.6: las pruebas fallan cuando deben (`evidencias/mutaciones.txt`)
+
+| Mutación | Pruebas que fallaron | Mensaje |
+|---|---|---|
+| 7.5a mensaje "Consulta con error" | `errorEnInc002SePropagaYNoSeEmiteInc003`, `enModoDePruebaInc002FallaDespuesDeSuDemora` | `expected: <Consulta fallida: INC-002> but was: <Consulta con error: INC-002>` |
+| 7.5b sin `doOnCancel` | `cancelacionTrasLaPrimeraLineaLlegaALaFuente` | `doOnCancel debe registrar CANCELACION` |
+| 7.5c DEMORA = 100 ms | `laDemoraIniciaAlSuscribirseYDura200Ms`, `enModoDePruebaInc002FallaDespuesDeSuDemora` | `expected no event: onNext(...)` / `Unexpected error during a no-event expectation` |
+| 7.6 concatMap → flatMap | `exitoEmiteLasTresLineasEnOrdenYCompleta`, `cancelacionTrasLaPrimeraLineaLlegaALaFuente`, `errorEnInc002SePropagaYNoSeEmiteInc003` | `Unexpected completion during a no-event expectation`; `No debe iniciarse la consulta de INC-002`; `La traza no debe mencionar INC-003` |
+
+- Tras cada mutación se restauró con `git checkout -- <archivo>` (verificado con `git status`) y al final `mvn test` volvió a 7/7.
+- **Observaciones:** en 7.5b la sonda `assertWasCancelled()` **no** falló, porque `PublisherProbe` envuelve el flujo y detecta la cancelación por sí misma; lo que detecta la falta de `doOnCancel` es la aserción sobre la traza. En 7.5c las pruebas del flujo no fallaron porque usan la constante `DEMORA`; las del servicio sí, porque fijan 199 ms. En 7.6 además falló la prueba de error: con flatMap INC-003 se consulta en paralelo y aparece en la traza.

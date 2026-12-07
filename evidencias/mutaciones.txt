@@ -1,0 +1,57 @@
+Mutación manual — 2026-12-07 17:52:15
+
+===== Mutación 7.5a cambiar el mensaje del error: '"Consulta fallida: " + id' -> '"Consulta con error: " + id'
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.461 s <<< FAILURE! -- in ec.edu.espe.pa.reactivo.FlujoResumenesTest
+java.lang.AssertionError: expectation "expectErrorSatisfies" failed (assertion failed on exception <java.lang.IllegalStateException: Consulta con error: INC-002>: expected: <Consulta fallida: INC-002> but was: <Consulta con error: INC-002>)
+	at reactor.test.DefaultStepVerifierBuilder$DefaultVerifySubscriber.onExpectation(DefaultStepVerifierBuilder.java:1501)
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.079 s <<< FAILURE! -- in ec.edu.espe.pa.reactivo.ServicioIncidenciasTest
+[ERROR] Failures: 
+[ERROR]   FlujoResumenesTest.errorEnInc002SePropagaYNoSeEmiteInc003:64 expectation "expectErrorSatisfies" failed (assertion failed on exception <java.lang.IllegalStateException: Consulta con error: INC-002>: expected: <Consulta fallida: INC-002> but was: <Consulta con error: INC-002>)
+[ERROR]   ServicioIncidenciasTest.enModoDePruebaInc002FallaDespuesDeSuDemora:46 expectation "expectErrorSatisfies" failed (assertion failed on exception <java.lang.IllegalStateException: Consulta con error: INC-002>: expected: <Consulta fallida: INC-002> but was: <Consulta con error: INC-002>)
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+Código restaurado (git checkout): True
+
+===== Mutación 7.5b quitar doOnCancel: '                .doOnCancel(() -> traza.registrar("CANCELACION", null));' -> '                ;'
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.439 s <<< FAILURE! -- in ec.edu.espe.pa.reactivo.FlujoResumenesTest
+org.opentest4j.AssertionFailedError: doOnCancel debe registrar CANCELACION ==> expected: <true> but was: <false>
+[ERROR] Failures: 
+[ERROR]   FlujoResumenesTest.cancelacionTrasLaPrimeraLineaLlegaALaFuente:92 doOnCancel debe registrar CANCELACION ==> expected: <true> but was: <false>
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+Código restaurado (git checkout): True
+
+===== Mutación 7.5c demora de 100 ms: 'Duration.ofMillis(200)' -> 'Duration.ofMillis(100)'
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.062 s <<< FAILURE! -- in ec.edu.espe.pa.reactivo.ServicioIncidenciasTest
+java.lang.AssertionError: Unexpected error during a no-event expectation: java.lang.IllegalStateException: Consulta fallida: INC-002
+Expectation failure(s):
+ - java.lang.AssertionError: expectation failed (expected no event: onNext(Incidencia[id=INC-001, estado=ABIERTA]))
+ - java.lang.AssertionError: expectation failed (expected no event: onComplete())
+	at reactor.test.DefaultStepVerifierBuilder$DefaultVerifySubscriber.onExpectation(DefaultStepVerifierBuilder.java:1454)
+	Suppressed: java.lang.AssertionError: expectation failed (expected no event: onNext(Incidencia[id=INC-001, estado=ABIERTA]))
+		at reactor.test.DefaultStepVerifierBuilder$DefaultVerifySubscriber.onExpectation(DefaultStepVerifierBuilder.java:1454)
+	Suppressed: java.lang.AssertionError: expectation failed (expected no event: onComplete())
+[ERROR] Failures: 
+[ERROR]   ServicioIncidenciasTest.enModoDePruebaInc002FallaDespuesDeSuDemora:46 Unexpected error during a no-event expectation: java.lang.IllegalStateException: Consulta fallida: INC-002
+[ERROR]   ServicioIncidenciasTest.laDemoraIniciaAlSuscribirseYDura200Ms:33 Expectation failure(s):
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+Código restaurado (git checkout): True
+
+===== Mutación 7.6 concatMap por flatMap: '.concatMap(servicio::consultar)' -> '.flatMap(servicio::consultar)'
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.447 s <<< FAILURE! -- in ec.edu.espe.pa.reactivo.FlujoResumenesTest
+org.opentest4j.AssertionFailedError: No debe iniciarse la consulta de INC-002 ==> expected: <true> but was: <false>
+org.opentest4j.AssertionFailedError: La traza no debe mencionar INC-003 ==> expected: <true> but was: <false>
+java.lang.AssertionError: Unexpected completion during a no-event expectation
+[ERROR] Failures: 
+[ERROR]   FlujoResumenesTest.cancelacionTrasLaPrimeraLineaLlegaALaFuente:89 No debe iniciarse la consulta de INC-002 ==> expected: <true> but was: <false>
+[ERROR]   FlujoResumenesTest.errorEnInc002SePropagaYNoSeEmiteInc003:65 La traza no debe mencionar INC-003 ==> expected: <true> but was: <false>
+[ERROR]   FlujoResumenesTest.exitoEmiteLasTresLineasEnOrdenYCompleta:48 Unexpected completion during a no-event expectation
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+Código restaurado (git checkout): True
+
+===== Tras restaurar todo:
+[INFO] Building lab22-reactor-mejia 1.0-SNAPSHOT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
