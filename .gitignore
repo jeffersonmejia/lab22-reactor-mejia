@@ -1,0 +1,19 @@
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Entregable generado
+*.zip
