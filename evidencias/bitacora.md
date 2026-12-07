@@ -75,3 +75,21 @@ onComplete
   ```
 - **Decisión:** el reloj es el `Scheduler` y no `System.currentTimeMillis()`, para que en las pruebas con tiempo virtual `t` avance con `thenAwait`.
 - **Corrección:** ninguna.
+
+## Fase 4. Consulta simulada con Mono y demora no bloqueante
+
+- **17:49** | `ModoSimulacion` y `ServicioIncidencias`: `buscar` devuelve `Mono.error(IllegalStateException)` para INC-002 en modo FALLO, `Mono.just` si existe y `Mono.error(NoSuchElementException)` si no; `consultar` = `Mono.delay(DEMORA).flatMap(tick -> buscar(id)).doOnSubscribe(INICIO_CONSULTA)`.
+- **Por qué `buscar(id)` va dentro de `flatMap` y no antes de `Mono.delay`:** si se llamara antes, la búsqueda (y el error) ocurriría al invocar `consultar`, sin suscripción y sin esperar la demora; dentro de `flatMap` se ejecuta solo cuando vence la demora de la suscripción. _(reescribir con mis palabras)_
+- **Esperado:** sin suscribirse no hay líneas; suscrito, INICIO_CONSULTA en el hilo principal y la incidencia ~200 ms después en parallel-N; en modo FALLO, IllegalStateException a los ~200 ms.
+- **Mi predicción:** _(completar)_
+- **Ocurrido (main temporal, salida completa en `evidencias/main-temporal-fase4.txt`):**
+  ```
+  1) consultar("INC-001") sin suscribirse -> líneas de traza: 0
+  escenario=NORMAL | evento=INICIO_CONSULTA | id=INC-001 | t= 110 ms | hilo=...Temporal.main()
+  escenario=NORMAL | evento=MAIN_LIBRE      | id=-       | t= 115 ms | hilo=...Temporal.main()
+  escenario=NORMAL | evento=DATO_EMITIDO    | id=INC-001 | t= 328 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+  escenario=FALLO_INC_002 | evento=INICIO_CONSULTA | id=INC-002 | t=   0 ms | hilo=...Temporal.main()
+  escenario=FALLO_INC_002 | evento=ERROR           | id=INC-002 | t= 221 ms | hilo=parallel-2 | detalle=IllegalStateException: Consulta fallida: INC-002
+  ```
+- **Observación:** el primer INICIO_CONSULTA salió en t=110 ms porque la primera suscripción carga las clases de Reactor (la traza se creó antes). Entre INICIO y DATO hay 218 ms ≈ DEMORA. En la segunda consulta (clases ya cargadas) empieza en t=0.
+- **Corrección:** ninguna.
