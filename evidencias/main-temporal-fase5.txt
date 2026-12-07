@@ -1,0 +1,18 @@
+--- concatMap
+escenario=CONCATMAP | evento=SUSCRIPCION         | id=-       | t= 121 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=CONCATMAP | evento=INICIO_CONSULTA     | id=INC-001 | t= 127 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=CONCATMAP | evento=DATO_EMITIDO        | id=INC-001 | t= 356 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=CONCATMAP | evento=INICIO_CONSULTA     | id=INC-002 | t= 358 ms | hilo=parallel-1
+escenario=CONCATMAP | evento=DATO_EMITIDO        | id=INC-002 | t= 566 ms | hilo=parallel-2 | detalle=INC-002 - EN_PROCESO
+escenario=CONCATMAP | evento=INICIO_CONSULTA     | id=INC-003 | t= 566 ms | hilo=parallel-2
+escenario=CONCATMAP | evento=DATO_EMITIDO        | id=INC-003 | t= 769 ms | hilo=parallel-3 | detalle=INC-003 - CERRADA
+escenario=CONCATMAP | evento=FINALIZACION        | id=-       | t= 769 ms | hilo=parallel-3
+--- flatMap
+escenario=FLATMAP | evento=SUSCRIPCION         | id=-       | t= 135 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FLATMAP | evento=INICIO_CONSULTA     | id=INC-001 | t= 135 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FLATMAP | evento=INICIO_CONSULTA     | id=INC-002 | t= 135 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FLATMAP | evento=INICIO_CONSULTA     | id=INC-003 | t= 148 ms | hilo=ec.edu.espe.pa.reactivo.Temporal.main()
+escenario=FLATMAP | evento=DATO_EMITIDO        | id=INC-001 | t= 370 ms | hilo=parallel-1 | detalle=INC-001 - ABIERTA
+escenario=FLATMAP | evento=DATO_EMITIDO        | id=INC-002 | t= 370 ms | hilo=parallel-1 | detalle=INC-002 - EN_PROCESO
+escenario=FLATMAP | evento=DATO_EMITIDO        | id=INC-003 | t= 372 ms | hilo=parallel-1 | detalle=INC-003 - CERRADA
+escenario=FLATMAP | evento=FINALIZACION        | id=-       | t= 372 ms | hilo=parallel-1

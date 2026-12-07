@@ -93,3 +93,33 @@ onComplete
   ```
 - **Observación:** el primer INICIO_CONSULTA salió en t=110 ms porque la primera suscripción carga las clases de Reactor (la traza se creó antes). Entre INICIO y DATO hay 218 ms ≈ DEMORA. En la segunda consulta (clases ya cargadas) empieza en t=0.
 - **Corrección:** ninguna.
+
+## Fase 5. Flujo de resúmenes con concatMap, map y trazas
+
+- **17:52** | `resumenes()`: `Flux.fromIterable(IDS).concatMap(servicio::consultar).map(Incidencia::resumen)` y, al final de la cadena (dentro del método, aguas arriba del consumidor), `doOnSubscribe`→SUSCRIPCION, `doOnNext`→DATO_EMITIDO (id + línea), `doOnComplete`→FINALIZACION, `doOnError`→ERROR (tipo y mensaje), `doOnCancel`→CANCELACION. Se devuelve sin suscribirse.
+- **Qué observa cada operador:** doOnSubscribe la suscripción (antes de cualquier dato); doOnNext cada línea ya transformada; doOnComplete el fin normal tras INC-003; doOnError la excepción que corta el flujo; doOnCancel la cancelación que sube desde el consumidor.
+- **Mi predicción:** _(completar)_
+- **Ocurrido — concatMap (main temporal, `evidencias/main-temporal-fase5.txt`):**
+  ```
+  SUSCRIPCION     t=121  main
+  INICIO INC-001  t=127  main
+  DATO   INC-001  t=356  parallel-1
+  INICIO INC-002  t=358  parallel-1
+  DATO   INC-002  t=566  parallel-2
+  INICIO INC-003  t=566  parallel-2
+  DATO   INC-003  t=769  parallel-3
+  FINALIZACION    t=769  parallel-3
+  ```
+  Cada INICIO_CONSULTA aparece después del DATO_EMITIDO anterior y los datos llegan cada ~200 ms (356 → 566 → 769). Total ≈ 640 ms desde el primer INICIO.
+- **Ocurrido — flatMap (mutación temporal):**
+  ```
+  INICIO INC-001  t=135  main
+  INICIO INC-002  t=135  main
+  INICIO INC-003  t=148  main
+  DATO   INC-001  t=370  parallel-1
+  DATO   INC-002  t=370  parallel-1
+  DATO   INC-003  t=372  parallel-1
+  FINALIZACION    t=372
+  ```
+  Las tres consultas inician a la vez y terminan juntas en ~230 ms. Aquí salieron en orden por casualidad (todas tienen la misma demora); flatMap no lo garantiza.
+- **Incidente:** al restaurar con `git checkout` falló porque `FlujoResumenes.java` aún no estaba versionado; se restauró `concatMap` a mano y se verificó con `Select-String`. Lección: hacer commit antes de mutar.
