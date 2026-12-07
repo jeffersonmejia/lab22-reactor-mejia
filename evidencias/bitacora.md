@@ -157,3 +157,10 @@ onComplete
 
 - Tras cada mutación se restauró con `git checkout -- <archivo>` (verificado con `git status`) y al final `mvn test` volvió a 7/7.
 - **Observaciones:** en 7.5b la sonda `assertWasCancelled()` **no** falló, porque `PublisherProbe` envuelve el flujo y detecta la cancelación por sí misma; lo que detecta la falta de `doOnCancel` es la aserción sobre la traza. En 7.5c las pruebas del flujo no fallaron porque usan la constante `DEMORA`; las del servicio sí, porque fijan 199 ms. En 7.6 además falló la prueba de error: con flatMap INC-003 se consulta en paralelo y aparece en la traza.
+
+## Fase 8. Organización de evidencias y entrega
+
+- **17:56** | README con datos generales, comandos, bitácora resumida, solución, trazas, pruebas, mutación, análisis, evaluación, conclusiones, recomendaciones y registro de IA. Evidencias en `evidencias/`: bitácora, demostracion.txt, main-temporal-fase4.txt, main-temporal-fase5.txt, traza-exito/error/cancelacion.txt, mvn-test.txt, mutaciones.txt.
+- **Esperado:** ZIP `LAB22_Mejia_Jefferson.zip` con pom.xml, src/, evidencias/ y README.md, sin target/, y `mvn test` aprobado desde una carpeta nueva.
+- **Ocurrido:** ver la salida de la verificación del ZIP (captura).
+- **Pendiente del estudiante:** completar las predicciones y explicaciones marcadas con _(completar)_, la reflexión personal y el cambio propio en el registro de IA.
