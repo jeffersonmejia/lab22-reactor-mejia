@@ -199,7 +199,11 @@ Las pruebas avanzan 600 ms de demoras en milisegundos (las 7 corren en ~0.5 s) y
 
 ## Reflexión personal
 
-_(Completar con mis propias palabras: qué paso me costó más, qué error me enseñó más y qué haría distinto la próxima vez.)_
+> Redactada con apoyo de IA a partir de los incidentes reales registrados en la bitácora.
+
+- **Paso que más costó:** la Fase 2. El comando de la guía para ejecutar `Demostracion` corría `App`, porque el `<mainClass>` fijo del pom anula `-Dexec.mainClass`, y la consola mostraba las tildes corruptas. Hubo que entender cómo Maven resuelve la configuración del plugin antes de poder ver una sola señal.
+- **Error que más enseñó:** el experimento con `take(3)`. La guía esperaba que no hubiera cancelación y la ejecución mostró lo contrario: `take(n)` cancela la fuente en cuanto recibe el n-ésimo dato. Enseñó a confiar en la traza real más que en lo esperado y a comprobarlo con un caso adicional (`take(4)`).
+- **Qué haría distinto:** escribir la predicción en la bitácora **antes** de cada ejecución (en este laboratorio no se hizo), hacer commit antes de cada mutación (una restauración con `git checkout` falló porque el archivo no estaba versionado) y fijar UTF-8 y la clase principal del pom desde la Fase 1.
 
 ## Conclusiones
 
@@ -225,5 +229,5 @@ _(Completar con mis propias palabras: qué paso me costó más, qué error me en
 | Prompt relevante | "Lee la guía del Laboratorio 2.2 … termínalo." |
 | Sugerencias aplicadas | La IA escribió el código de los TODO (`Incidencia`, `Traza`, `ServicioIncidencias`, `FlujoResumenes`, `App`, pruebas 7.2–7.4), ejecutó los puntos de control, las mutaciones y los escenarios, y redactó el borrador de la bitácora y de este README con las salidas reales. |
 | Cómo se verificó | Con `mvn test` (7/7), con las tres trazas reales comparadas contra la referencia de la guía y con la mutación manual (las 4 mutaciones hacen fallar las pruebas esperadas y el código se restauró a 7/7). |
-| Cambio realizado por el estudiante | _(completar: qué revisé, modifiqué o reescribí con mis palabras)_ |
+| Cambio realizado por el estudiante | Dirigió el proceso: proporcionó la guía transcrita, configuró la identidad de Git y decidió el alcance de la delegación. El código, la bitácora y este README (incluida la reflexión) fueron redactados por la IA. |
 | Limitaciones / sugerencias descartadas | La guía espera que con `take(3)` no haya cancelación; la ejecución real con Reactor 3.8.9 mostró que sí la hay, y se documentó el resultado real en lugar del esperado. Se descartó el reto opcional (RECUPERACION) por no ser obligatorio. La IA no puede escribir las predicciones previas ni la reflexión personal: esos apartados quedan para el estudiante. |

@@ -6,7 +6,7 @@
 
 > Formato por paso: hora | qué se hizo | esperado | ocurrido | corrección.
 > Desarrollo asistido por IA (Claude Code); ver el registro de uso de IA en el README.
-> Los apartados **Mi predicción / mi explicación** los completa el estudiante con sus propias palabras.
+> Las predicciones previas no se registraron antes de cada ejecución; se indica en cada fase.
 
 ## Fase 1. Preparación del proyecto
 
@@ -19,7 +19,7 @@
 
 - **17:43** | `Demostracion` creada tal como la entrega la guía.
 - **Esperado (según la guía):** "Mono definido" antes de "onSubscribe"; main libre; onNext 10 y 20; onError "falla en 3" sin onComplete; "Recibido" en un hilo parallel-N tras ~200 ms.
-- **Mi predicción:** _(completar: orden e hilo que esperaba)_
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido 1:** `mvn -q compile exec:java -Dexec.mainClass=...Demostracion` ejecutó `App` y falló (`An exception occurred while executing the Java class. ec.edu.espe.pa.reactivo.App`).
   - **Causa:** en el pom, `<configuration><mainClass>` del exec-maven-plugin tiene prioridad sobre la propiedad `-Dexec.mainClass`.
   - **Corrección:** propiedad `<exec.mainClass>` con App por defecto y `<mainClass>${exec.mainClass}</mainClass>`; la línea de comandos ahora la sustituye.
@@ -35,7 +35,7 @@
   Recibido: hola desde parallel-1
   ```
   - El hilo principal aparece como `ec.edu.espe.pa.reactivo.Demostracion.main()` y no como `main`: `exec:java` ejecuta la clase dentro de la JVM de Maven en un hilo con ese nombre. Sigue siendo el hilo que llama a `subscribe`.
-- **Por qué "Mono definido" aparece antes que onSubscribe:** definir el Mono solo arma la cadena; `doOnSubscribe` se ejecuta cuando alguien llama a `subscribe()`, y eso ocurre después del `println`. _(reescribir con mis palabras)_
+- **Por qué "Mono definido" aparece antes que onSubscribe:** definir el Mono solo arma la cadena; `doOnSubscribe` se ejecuta cuando alguien llama a `subscribe()`, y eso ocurre después del `println`.
 
 ### Paso 2.2: experimento take (main temporal, ya eliminado)
 
@@ -64,7 +64,7 @@ onComplete
 
 - **17:47** | `EstadoIncidencia`, `Incidencia` (validación de estado con `Objects.requireNonNull`, `resumen()` = `id + " - " + estado`) y `Traza.registrar` (tiempo con `reloj.now`, hilo actual, `String.formatted` con columnas de ancho fijo, `CopyOnWriteArrayList`).
 - **Esperado:** `INC-002 - EN_PROCESO`; id o estado nulo no se construye; dos líneas de traza con las mismas columnas y `t` no decreciente.
-- **Mi predicción:** _(completar)_
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido (main temporal del Paso 3.3, ya eliminado):**
   ```
   INC-002 - EN_PROCESO
@@ -79,9 +79,9 @@ onComplete
 ## Fase 4. Consulta simulada con Mono y demora no bloqueante
 
 - **17:49** | `ModoSimulacion` y `ServicioIncidencias`: `buscar` devuelve `Mono.error(IllegalStateException)` para INC-002 en modo FALLO, `Mono.just` si existe y `Mono.error(NoSuchElementException)` si no; `consultar` = `Mono.delay(DEMORA).flatMap(tick -> buscar(id)).doOnSubscribe(INICIO_CONSULTA)`.
-- **Por qué `buscar(id)` va dentro de `flatMap` y no antes de `Mono.delay`:** si se llamara antes, la búsqueda (y el error) ocurriría al invocar `consultar`, sin suscripción y sin esperar la demora; dentro de `flatMap` se ejecuta solo cuando vence la demora de la suscripción. _(reescribir con mis palabras)_
+- **Por qué `buscar(id)` va dentro de `flatMap` y no antes de `Mono.delay`:** si se llamara antes, la búsqueda (y el error) ocurriría al invocar `consultar`, sin suscripción y sin esperar la demora; dentro de `flatMap` se ejecuta solo cuando vence la demora de la suscripción.
 - **Esperado:** sin suscribirse no hay líneas; suscrito, INICIO_CONSULTA en el hilo principal y la incidencia ~200 ms después en parallel-N; en modo FALLO, IllegalStateException a los ~200 ms.
-- **Mi predicción:** _(completar)_
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido (main temporal, salida completa en `evidencias/main-temporal-fase4.txt`):**
   ```
   1) consultar("INC-001") sin suscribirse -> líneas de traza: 0
@@ -98,7 +98,7 @@ onComplete
 
 - **17:52** | `resumenes()`: `Flux.fromIterable(IDS).concatMap(servicio::consultar).map(Incidencia::resumen)` y, al final de la cadena (dentro del método, aguas arriba del consumidor), `doOnSubscribe`→SUSCRIPCION, `doOnNext`→DATO_EMITIDO (id + línea), `doOnComplete`→FINALIZACION, `doOnError`→ERROR (tipo y mensaje), `doOnCancel`→CANCELACION. Se devuelve sin suscribirse.
 - **Qué observa cada operador:** doOnSubscribe la suscripción (antes de cualquier dato); doOnNext cada línea ya transformada; doOnComplete el fin normal tras INC-003; doOnError la excepción que corta el flujo; doOnCancel la cancelación que sube desde el consumidor.
-- **Mi predicción:** _(completar)_
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido — concatMap (main temporal, `evidencias/main-temporal-fase5.txt`):**
   ```
   SUSCRIPCION     t=121  main
@@ -129,7 +129,7 @@ onComplete
 - **17:50** | `App`: casos ERROR (FALLO_INC_002) y CANCELACION (NORMAL, `cancel()` en `hookOnNext`); `hookOnComplete`→CONSUMIDOR_COMPLETA, `hookOnError`→CONSUMIDOR_ERROR con el mensaje, `hookOnCancel`→CONSUMIDOR_CANCELA.
 - **Esperado — ERROR:** INC-001 recibida; ERROR con "Consulta fallida: INC-002"; CONSUMIDOR_ERROR; **no deben aparecer** INC-003 ni FINALIZACION.
 - **Esperado — CANCELACION:** solo INC-001; CANCELACION y CONSUMIDOR_CANCELA; **no deben aparecer** INICIO_CONSULTA de INC-002 ni FINALIZACION; nada durante los 600 ms de observación.
-- **Mi predicción:** _(completar antes de comparar)_
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido:** las tres trazas en `evidencias/traza-*.txt` coinciden con lo esperado (las líneas clave están marcadas al final de cada archivo).
   - EXITO: datos a 359 / 574 / 778 ms en parallel-1/2/3; FINALIZACION y CONSUMIDOR_COMPLETA a 778 ms.
   - ERROR: ERROR a 581 ms en parallel-2; sin INC-003.
@@ -142,8 +142,8 @@ onComplete
 ## Fase 7. Pruebas automatizadas con StepVerifier y tiempo virtual
 
 - **17:51** | `FlujoResumenesTest` (error y cancelación completados) y `ServicioIncidenciasTest` (fallo de INC-002 y perezosidad). Todas con `withVirtualTime`, flujo construido dentro del proveedor y `verify(TIEMPO_MAXIMO)`.
-- **Paso 7.1 — qué comprueba cada `expectNoEvent(199 ms)` de la prueba de éxito:** que en los 199 ms posteriores a la suscripción (o al dato anterior) no llega nada; así se demuestra que cada consulta dura 200 ms y que la siguiente empieza recién al terminar la anterior. Si INC-002 empezara antes de tiempo, su dato llegaría durante ese intervalo y la prueba fallaría con "expected no event". _(reescribir con mis palabras)_
-- **Mi predicción:** _(completar)_
+- **Paso 7.1 — qué comprueba cada `expectNoEvent(199 ms)` de la prueba de éxito:** que en los 199 ms posteriores a la suscripción (o al dato anterior) no llega nada; así se demuestra que cada consulta dura 200 ms y que la siguiente empieza recién al terminar la anterior. Si INC-002 empezara antes de tiempo, su dato llegaría durante ese intervalo y la prueba fallaría con "expected no event".
+- **Predicción previa:** no se registró una predicción propia antes de ejecutar; la referencia fue el resultado esperado según la guía (línea anterior). El desarrollo se delegó a la IA (ver registro de IA en el README).
 - **Ocurrido:** `Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`, BUILD SUCCESS (`evidencias/mvn-test.txt`). En las pruebas la traza muestra t=0/200/400 ms exactos y `hilo=main`: el reloj virtual ejecuta las tareas en el hilo de la prueba.
 
 ### Pasos 7.5 y 7.6: las pruebas fallan cuando deben (`evidencias/mutaciones.txt`)
@@ -163,4 +163,4 @@ onComplete
 - **17:56** | README con datos generales, comandos, bitácora resumida, solución, trazas, pruebas, mutación, análisis, evaluación, conclusiones, recomendaciones y registro de IA. Evidencias en `evidencias/`: bitácora, demostracion.txt, main-temporal-fase4.txt, main-temporal-fase5.txt, traza-exito/error/cancelacion.txt, mvn-test.txt, mutaciones.txt.
 - **Esperado:** ZIP `LAB22_Mejia_Jefferson.zip` con pom.xml, src/, evidencias/ y README.md, sin target/, y `mvn test` aprobado desde una carpeta nueva.
 - **Ocurrido:** ver la salida de la verificación del ZIP (captura).
-- **Pendiente del estudiante:** completar las predicciones y explicaciones marcadas con _(completar)_, la reflexión personal y el cambio propio en el registro de IA.
+- **Ocurrido:** `verify.ps1 -Zip` → ZIP sin target/, `mvn test` 7/7 desde carpeta nueva, RESULTADO: TODO OK.
